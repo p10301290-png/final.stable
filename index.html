@@ -1593,24 +1593,25 @@ function setAm(v){S.am=v;applyPal();save();go()}
 function setPal(id){S.pal=id;applyPal();save();go()}
 function setMode(v){S.th=v;applyTh();applyPal();save();go()}
 function setUI(v){S.ui=v;applyPal();save();go()}
-const WLP={wc:['#35e0a2','#3ccbe6','#4f8cff','#a8f03c','#2dd4bf','#f4f4f2'],lc:['#ff6f7e','#ff8a5c','#f5b324','#ff4f8b','#e83ee8','#a273ff']},WLD={wc:'#35e0a2',lc:'#ff6f7e'};
+const WLP={wc:['#35e0a2','#3ccbe6','#4f8cff','#a8f03c','#2dd4bf','#f4f4f2'],lc:['#ff6f7e','#ff8a5c','#f5b324','#ff4f8b','#e83ee8','#a273ff'],bc:['#4da3ff','#f5b324','#a273ff','#3ccbe6','#e83ee8','#c3cbd8']},WLD={wc:'#35e0a2',lc:'#ff6f7e',bc:'#4da3ff'};
 const wlOk=v=>typeof v=='string'&&/^#[0-9a-f]{6}$/i.test(v);
 function wlAdj(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0,l=(mx+mn)/2,sa=d?d/(1-Math.abs(2*l-1)):0;if(d){h=mx==r?((g-b)/d+(g<b?6:0)):mx==g?(b-r)/d+2:(r-g)/d+4;h*=60}
 let dk=true;try{dk=S.th=='dark'||(S.th!='light'&&matchMedia('(prefers-color-scheme: dark)').matches)}catch(x){}
 const L=dk?Math.max(l,.45):Math.min(l,.42);if(Math.abs(L-l)<.005)return hex.toLowerCase();
 const c=(1-Math.abs(2*L-1))*sa,x=c*(1-Math.abs((h/60)%2-1)),m=L-c/2,p=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
 return'#'+p.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')}
-function applyWL(){const r=document.documentElement;[['wc','--g'],['lc','--r']].forEach(([k,v])=>{if(wlOk(S[k]))r.style.setProperty(v,wlAdj(S[k]));else r.style.removeProperty(v)})}
+function applyWL(){const r=document.documentElement;[['wc','--g'],['lc','--r'],['bc','--be']].forEach(([k,v])=>{if(S.ui!='pro'&&wlOk(S[k]))r.style.setProperty(v,wlAdj(S[k]));else r.style.removeProperty(v)})}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{try{applyWL()}catch(x){}})}catch(x){}
 function wlLive(k,v){if(!wlOk(v))return;S[k]=v.toLowerCase();applyWL()}
 function setWL(k,v){if(!wlOk(v)){toast('Enter a valid colour');return}S[k]=v.toLowerCase();applyWL();save();go()}
 function setWLP(a,b){S.wc=a;S.lc=b;applyWL();save();go()}
-function rstWL(){delete S.wc;delete S.lc;applyWL();save();go();toast('Colours reset')}
+function rstWL(){delete S.wc;delete S.lc;delete S.bc;applyWL();save();go();toast('Colours reset')}
 const WLQ=[['Classic',null,null],['Colour-blind','#4f8cff','#ff8a5c'],['Neon','#a8f03c','#e83ee8'],['Ocean','#3ccbe6','#ff4f8b']];
-function wlCard(){const gc=wlOk(S.wc)?S.wc.toLowerCase():'',lc=wlOk(S.lc)?S.lc.toLowerCase():'';
+function wlCard(){if(S.ui=='pro')return'';const gc=wlOk(S.wc)?S.wc.toLowerCase():'',lc=wlOk(S.lc)?S.lc.toLowerCase():'';
 const row=(k,l,cur)=>{const cu=cur&&!WLP[k].includes(cur);return`<div class="wlh"><span class="t">${l}</span><em>${cur?cur.toUpperCase():'Default'}</em></div><div class="wlr">${WLP[k].map(c=>`<div class="wls ${cur==c?'on':''}" role="button" tabindex="0" aria-label="${l} colour ${c}" style="background:${c}" onclick="setWL('${k}','${c}')"></div>`).join('')}<label class="wls wlc ${cu?'on':''}" aria-label="Custom ${l} colour" style="${cu?'background:'+cur:''}"><input type="color" value="${cur||WLD[k]}" oninput="wlLive('${k}',this.value)" onchange="setWL('${k}',this.value)"><span>${cu?'':'+'}</span></label></div>`};
+const dd=(k,t,now,dots,body)=>`<details class="ccf wldd" ${AO[k]?'open':''} ontoggle="AO.${k}=this.open" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)"><summary><div><b>${t}</b><div class="sub" style="margin:2px 0 0">${now}</div></div><span style="display:flex;gap:6px;margin-left:auto;margin-right:10px">${dots.map(c=>`<i style="width:18px;height:18px;border-radius:50%;background:${c}"></i>`).join('')}</span>${I('<path d="M6 9l6 6 6-6"/>').replace('class="i"','class="i chv"')}</summary><div style="padding-top:8px">${body}</div></details>`;
 const pairs=WLQ.map(([n,a,b])=>{const on=a?(gc==a&&lc==b):(!gc&&!lc);return`<div class="wlk ${on?'on':''}" role="button" tabindex="0" onclick="${a?`setWLP('${a}','${b}')`:'rstWL()'}"><span class="wld"><i style="background:${a||WLD.wc}"></i><i style="background:${b||WLD.lc}"></i></span><b>${n}</b></div>`}).join('');
-return`<div class="card"><span class="t">Profit &amp; loss colours</span><div class="sub" style="margin:4px 0 0">Used for wins, losses, charts and the calendar. Bright colours are darkened a little in Light mode.</div><div class="wlv"><div class="wlg"><small>Profit</small><b class="g">+125.40</b></div><div class="wlg wll"><small>Loss</small><b class="r">\u221248.00</b></div></div>${row('wc','Profit colour',gc)}${row('lc','Loss colour',lc)}<div class="wlh" style="margin-top:20px"><span class="t">Quick pairs</span></div><div class="wlq">${pairs}</div></div>`}
+return`<div class="card"><details class="ccf" ${AO.wm?'open':''} ontoggle="AO.wm=this.open"><summary><div><span class="t">Profit &amp; loss colours</span><div class="sub" style="margin:4px 0 0">Profit, loss and break-even</div></div>${I('<path d="M6 9l6 6 6-6"/>').replace('class="i"','class="i chv"')}</summary><div class="sub" style="margin:10px 0 0">Used for wins, losses, charts and the calendar. Bright colours are darkened a little in Light mode.</div><div class="wlv" style="grid-template-columns:repeat(3,1fr)"><div class="wlg"><small>Profit</small><b class="g">+125.40</b></div><div class="wlg wll"><small>Loss</small><b class="r">\u221248.00</b></div><div class="wlg" style="background:color-mix(in srgb,var(--be) 11%,var(--c1));border-color:color-mix(in srgb,var(--be) 32%,transparent)"><small>Even</small><b style="color:var(--be)">0.00</b></div></div>${dd('wp','Profit colour',gc?gc.toUpperCase():'Default',[gc||WLD.wc],row('wc','Selected',gc))}${dd('wl','Loss colour',lc?lc.toUpperCase():'Default',[lc||WLD.lc],row('lc','Selected',lc))}${dd('wb','Break-even colour',wlOk(S.bc)?S.bc.toUpperCase():'Default',[wlOk(S.bc)?S.bc:WLD.bc],row('bc','Selected',wlOk(S.bc)?S.bc.toLowerCase():''))}${dd('wq','Quick pairs',(WLQ.find(([n,a,b])=>a?gc==a&&lc==b:!gc&&!lc)||['Custom'])[0],[gc||WLD.wc,lc||WLD.lc],`<div class="wlq">${pairs}</div>`)}</details></div>`}
 function appearCard(){const cur=S.pal||'gold',md=S.th||'',ui=S.ui||'modern',nt=ui=='nothing'||ui=='pro',am=S.am===true;
 return`<div class="card"><span class="t">Appearance</span><div class="sub" style="margin-bottom:12px">Pick an interface style, a mode and a colour theme. Everything changes instantly and is remembered on this device.</div>
 <span class="t" style="margin:2px 0 8px">Interface style</span><div class="seg">${[['modern','Modern'],['pro','Pro'],['nothing','Nothing']].map(([v,l])=>`<button class="${ui==v?'on':''}" onclick="setUI('${v}')">${l}</button>`).join('')}</div>
@@ -1622,7 +1623,7 @@ ${ccCard(cur)}`}</div>${wlCard()}`}
 function setN(k,v){const n=Number(v);if(!Number.isFinite(n)||n<0||(k=='mt'&&(!Number.isInteger(n)||n<1))||(k=='cap'&&n<=0)||(k=='dl'&&(n<=0||n>100))||(k=='tg'&&n>1000)){toast(k=='mt'?'Max trades must be a whole number of at least 1':k=='dl'?'Daily max loss must be between 0 and 100%':'Enter a valid number');go();return}S[k]=n;save();go()}
 const BUILD='clean-10';
 function wipe(){const nT=T.length,nF=(S.cf||[]).length;ask({t:'Erase all data?',m:`Deletes <b>${nT}</b> trade${nT==1?'':'s'}${nF?`, <b>${nF}</b> deposit/withdrawal${nF==1?'':'s'}`:''}, checklist and all settings. Type <b>${'ERASE'}</b> to confirm. Cannot be undone.${SY.uid?' <b>Your cloud copy is erased too, and other devices will sync empty.</b>':''}`,w:'ERASE',ok:'Erase everything',danger:1,x:{l:'Download a backup first',fn:()=>{dlB();toast('Backup downloaded')}},fn:()=>{let good=true;try{[K,'tj_v2','tj_v1'].forEach(k=>localStorage.removeItem(k))}catch(x){good=false}T=[];S={cap:1000,dl:2,mt:3,tg:5,wk:{},th:'',cf:[],rb:'bal',ac:'usd',tz:'ist',ui:'modern',hp:true,hl:'mid',sn:true};pt='all';fr='ALL';fs='';fu='';fq='';eid=0;sel='';pg=40;hs0=-1;hn=3;Object.keys(AO).forEach(k=>delete AO[k]);applyTh();applyPal();mo=td().slice(0,7);try{localStorage.setItem(K,JSON.stringify({t:T,s:S}));const c=JSON.parse(localStorage.getItem(K));if(!c||!Array.isArray(c.t)||c.t.length)good=false;syMark()}catch(x){good=false}go();toast(good?'All data erased':'Storage is blocked in this browser, so old data may return after reload')}})}
-function rstSet(){ask({t:'Reset all settings?',m:'These go back to their defaults:<ul><li>Appearance: style, mode and colour theme</li><li>Haptics and sound</li><li>Account rules: daily loss 2%, 3 trades a day, monthly target 5%, risk based on balance</li><li>Session times and dropdown lists</li></ul><div style="margin-top:10px">Your trades, deposits, withdrawals, checklist and <b>starting capital</b> are <b>not</b> touched, so your balance stays correct.</div>',ok:'Reset settings',danger:1,fn:()=>{Object.assign(S,{dl:2,mt:3,tg:5,rb:'bal',th:'',ui:'modern',am:false,hp:true,hl:'mid',sn:true});if(!(S.cap>0))S.cap=1000;delete S.pal;delete S.cc;delete S.ccl;delete S.sw;delete S.L;delete S.wc;delete S.lc;fs='';fu='';applyTh();applyPal();save();go();toast('Settings reset ✓')}})}
+function rstSet(){ask({t:'Reset all settings?',m:'These go back to their defaults:<ul><li>Appearance: style, mode and colour theme</li><li>Haptics and sound</li><li>Account rules: daily loss 2%, 3 trades a day, monthly target 5%, risk based on balance</li><li>Session times and dropdown lists</li></ul><div style="margin-top:10px">Your trades, deposits, withdrawals, checklist and <b>starting capital</b> are <b>not</b> touched, so your balance stays correct.</div>',ok:'Reset settings',danger:1,fn:()=>{Object.assign(S,{dl:2,mt:3,tg:5,rb:'bal',th:'',ui:'modern',am:false,hp:true,hl:'mid',sn:true});if(!(S.cap>0))S.cap=1000;delete S.pal;delete S.cc;delete S.ccl;delete S.sw;delete S.L;delete S.wc;delete S.lc;delete S.bc;fs='';fu='';applyTh();applyPal();save();go();toast('Settings reset ✓')}})}
 function aboutCard(){let kb='n/a';try{const v=localStorage.getItem(K);if(v!==null)kb=(v.length/1024).toFixed(1)+' KB'}catch(x){}const nf=(S.cf||[]).length,ins=matchMedia('(display-mode: standalone)').matches;return`<div class="card"><span class="t">About &amp; reset</span><div class="sub" style="line-height:1.8">Build <b>${BUILD}</b> · times in IST · ${ins?'installed app':'running in browser'}<br>Trades on this device: <b>${T.length}</b> · deposits &amp; withdrawals: <b>${nf}</b><br>Storage used: <b>${kb}</b>${D.trades.length?` · trades bundled with the app: <b>${D.trades.length}</b>`:''}<br>Made by <b>Santosh</b></div>
 <div class="srow" style="margin-top:6px;border-top:1px solid var(--bd)"><div><b>Reset settings</b><div class="sub">Appearance, haptics, sound, account rules, sessions and lists go back to defaults. Starting capital, trades, deposits and checklist are kept.</div></div><button class="sm d" style="margin:0" onclick="rstSet()">Reset</button></div>
 <div class="srow" style="border-top:1px solid var(--bd)"><div><b>Erase all data</b><div class="sub">Deletes every trade, deposit, withdrawal, checklist item and setting on this device. Download a backup first if you may need it.</div></div><button class="sm d" style="margin:0" onclick="wipe()">Erase</button></div></div>`}
@@ -3140,4 +3141,38 @@ try{upd()}catch(x){}
 })();
 </script>
 
+<script>
+/* Journal: after Edit -> Back/Save, return to the same trade (opened) at the same screen position */
+(()=>{
+const find=id=>{const b=document.querySelector('details.tr button[onclick^="eid='+id+';"]');return b?b.closest('details.tr'):null};
+let A=null,last=tab,busy=0,tm=[],cancel=()=>{tm.forEach(clearTimeout);tm=[]};
+['touchstart','wheel','mousedown'].forEach(ev=>addEventListener(ev,cancel,{passive:true,capture:true}));
+const fix=a=>{
+ let d=find(a.id),n=0;
+ while(!d&&n++<25&&typeof pg!=='undefined'){const o=pg;pg+=40;busy=1;try{go()}finally{busy=0}d=find(a.id);if(pg===o)break}
+ if(!d)return;
+ if(!d.open)d.open=true;
+ const dy=d.getBoundingClientRect().top-a.top;
+ if(Math.abs(dy)>1)scrollTo({top:Math.max(0,scrollY+dy),behavior:'instant'});
+};
+const g=go;
+go=function(){
+ if(!busy){
+  if(tab==='add'&&last==='list'&&eid){const d=find(eid);A=d?{id:eid,top:d.getBoundingClientRect().top}:null}
+  else if(tab!=='add'&&tab!=='list')A=null;
+ }
+ const o=g.apply(this,arguments);
+ if(!busy){
+  if(tab==='list'&&last==='add'&&A){
+   const a=A;cancel();
+   const run=()=>fix(a);
+   tm=[setTimeout(run,0),setTimeout(run,90),setTimeout(run,300),setTimeout(()=>{run();if(A===a)A=null},700)];
+   requestAnimationFrame(()=>requestAnimationFrame(run));
+  }
+  last=tab;
+ }
+ return o;
+};
+})();
+</script>
 </body></html>
