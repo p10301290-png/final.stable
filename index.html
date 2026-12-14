@@ -1136,7 +1136,7 @@ html:root:not(#_) main[data-tab=add]>button.pri{position:relative;top:auto;botto
 .sha{position:absolute;top:6px;right:6px;display:flex;gap:5px}.shr{width:30px;height:30px;border-radius:50%;border:0;background:rgba(10,12,18,.62);color:#fff;display:grid;place-items:center;margin:0;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}.shr input,.she input{display:none}
 .shw{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--mu)}
 .card label.she{aspect-ratio:16/10;border:1.5px dashed color-mix(in srgb,var(--ac) 45%,var(--bd));border-radius:16px;background:color-mix(in srgb,var(--ac) 5%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ac);cursor:pointer;margin:0;padding:8px;text-align:center}.she b{font-size:12.5px;color:var(--tx);margin-top:4px}.she small{font-size:10.5px;color:var(--mu)}
-.shv{position:fixed;inset:0;z-index:95;background:#06080c;display:flex;flex-direction:column;touch-action:none}.shh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px}.shseg{display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:14px;padding:4px}.shseg button{border:0;background:transparent;color:#cfd5e2;padding:8px 14px;border-radius:11px;font-weight:700;font-size:13px;margin:0}.shseg button.on{background:#fff;color:#111}
+.shv{position:fixed;inset:0;z-index:100000;background:#06080c;display:flex;flex-direction:column;touch-action:none}.shh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px}.shseg{display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:14px;padding:4px}.shseg button{border:0;background:transparent;color:#cfd5e2;padding:8px 14px;border-radius:11px;font-weight:700;font-size:13px;margin:0}.shseg button.on{background:#fff;color:#111}
 .shx{color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:13px;background:rgba(255,255,255,.14)}.shbd{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:6px 10px;touch-action:none;-webkit-user-select:none;user-select:none}.shbd img{max-width:100%;max-height:100%;border-radius:10px;transform-origin:50% 50%;will-change:transform;-webkit-user-drag:none;user-select:none;pointer-events:none}.shl{color:#aab1c0;font-size:13px}.shf{text-align:center;color:#7c8497;font-size:11px;padding:8px 0 calc(14px + env(safe-area-inset-bottom,0px))}html.lk .shv{visibility:hidden}
 .card.tr .pill.cam{display:inline-flex;align-items:center;gap:5px;color:var(--tx);background:color-mix(in srgb,var(--tx) 7%,transparent)}
 
@@ -1903,7 +1903,7 @@ const S1=t=>({xj:'tab',tab:t}),s0=history.state;
 if(s0&&s0.xj==='tab')history.replaceState(S1(tab),'');else if(s0&&s0.xj==='root')history.pushState(S1(tab),'');else{history.replaceState({xj:'root'},'');history.pushState(S1(tab),'')}
 cur=history.state;
 const ovOpen=()=>!!document.querySelector('.shv')||window._pk===1||(typeof _dg!=='undefined'&&!!_dg);
-const ovClose=()=>{const v=document.querySelector('.shv');if(v){v.remove();return}if(window._pk===1){const b=document.querySelector('.pk:not(.out) .pk-b');if(b){b.click();return}}if(typeof _dg!=='undefined'&&_dg)askClose()};
+const ovClose=()=>{const v=document.querySelector('.shv');if(v){v.remove();window._shc=1;setTimeout(()=>{window._shc=0},0);return}if(window._pk===1){const b=document.querySelector('.pk:not(.out) .pk-b');if(b){b.click();return}}if(typeof _dg!=='undefined'&&_dg)askClose()};
 const g0=go;go=function(){const o=g0.apply(this,arguments);
  if(!popping&&tab!==last){
   if(last==='add'){stk.pop();if(stk.length&&stk[stk.length-1]===tab){ign=true;history.back()}else{history.replaceState(S1(tab),'');cur=history.state;stk.push(tab)}}
@@ -2953,7 +2953,7 @@ else if(l==2&&OV==1){OV=2;OVF=1;pushO(2)}
 else if(l==1&&OV==2){OV=1;OVF=0}
 else if(!l&&OV){const x=hs()&&history.state&&history.state.xo;OV=0;const n=x==2&&OVF?2:x?1:0;OVF=0;if(n)history.go(-n)}}
 new MutationObserver(ovSync).observe(document.body,{childList:true});
-addEventListener('popstate',ev=>{const x=ev.state&&ev.state.xo;
+addEventListener('popstate',ev=>{if(window._shc)return;const x=ev.state&&ev.state.xo;
 const back=!!(RES&&TC&&tab===RES.tab);
 if(OV){if(OV==2&&x==1&&OVF){if(w.proClose)w.proClose();if(w.proDay&&LD)w.proDay(LD)}else if(!x||x<OV){if(w.proClose)w.proClose()}}
 else if(x){if(back&&x===RES.lvl&&w.proDay){const R=RES;RES=null;OV=R.lvl;OVF=R.F;if(R.lvl==2)w.proDay(R.d,R.id);else w.proDay(R.d);if(!lvlOf()){OV=0;OVF=0;history.back()}}else history.back()}
@@ -3144,6 +3144,10 @@ try{upd()}catch(x){}
 <script>
 /* Journal: after Edit -> Back/Save, return to the same trade (opened) at the same screen position */
 (()=>{
+try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(x){}
+/* screenshot viewer / popups: keep the page exactly where it was when they close */
+{let y=null;const hasOv=()=>!!document.querySelector('.shv,.pm,.pv2');
+new MutationObserver(()=>{const o=hasOv();if(o&&y===null)y=scrollY;else if(!o&&y!==null){const t=y;y=null;const r=()=>{if(Math.abs(scrollY-t)>1)scrollTo({top:t,behavior:'instant'})};r();requestAnimationFrame(r);setTimeout(r,80)}}).observe(document.body,{childList:true});}
 const find=id=>{const b=document.querySelector('details.tr button[onclick^="eid='+id+';"]');return b?b.closest('details.tr'):null};
 let A=null,last=tab,busy=0,tm=[],cancel=()=>{tm.forEach(clearTimeout);tm=[]};
 ['touchstart','wheel','mousedown'].forEach(ev=>addEventListener(ev,cancel,{passive:true,capture:true}));
