@@ -3828,8 +3828,12 @@ const pcard=x=>{
  const pos=+x.pl>0,neg=+x.pl<0,side=x.sd||'';
  const en=(x.en!==''&&x.en!=null&&Number.isFinite(+x.en))?(+x.en).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:5}):'';
  const dt=new Date(x.d+'T00:00:00').toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'})+(x.tm?', '+e(x.tm):'');
- const sum=`<summary><div class="pcr1"><div class="pcl"><span class="pci">${pcoin(x)}</span><b class="pcn">${e(x.pr||'Trade')}</b></div><b class="pca ${pos?'up':neg?'dn':''}">${m(x.pl)}</b></div><div class="pcr2">${side?`<b class="pcside ${side=='Long'?'up':'dn'}">${e(side)}</b>`:''}${en?`<span class="pcen">${en}</span>`:''}${!isJ(x)?'<span class="pcnew">NEW</span>':''}</div><div class="pcr3">${dt}</div></summary>`;
- return base.replace(/<details class="card tr /,()=>'<details class="card tr pcd '+(pos?'pcw ':'')).replace(/<summary>[\s\S]*?<\/summary>/,()=>sum);
+
+ const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+ const nsh=(x.sh&&x.sh.length)||0,hasLn=!!(x.ln&&/^https?:\/\//i.test(String(x.ln).trim())),nss=nsh||(hasLn?1:0),rv=(()=>{try{return rm(x)}catch(_){return null}})();
+ const tg=[rv==null?'':`<span class="pcpill ${rv>0?'up':rv<0?'dn':''}">${rv>0?'+':''}${rv.toFixed(1)}R</span>`,x.se?`<span class="pcpill">${e(x.se)}</span>`:'',x.su?`<span class="pcpill">${e(x.su)}</span>`:'',nss?`<span class="pcpill pcss" title="${nss} screenshot${nss>1?'s':''} attached">${CAM}${nss}</span>`:'',Array.isArray(x.mi)&&x.mi.length?`<span class="pcpill dn">${x.mi.length} mistake${x.mi.length>1?'s':''}</span>`:''].join('');
+ const sum=`<summary><div class="pcr1"><div class="pcl"><span class="pci">${pcoin(x)}</span><b class="pcn">${e(x.pr||'Trade')}</b></div><b class="pca ${pos?'up':neg?'dn':''}">${m(x.pl)}</b></div><div class="pcr2">${side?`<b class="pcside ${side=='Long'?'up':'dn'}">${e(side)}</b>`:''}${en?`<span class="pcen">${en}</span>`:''}${!isJ(x)?'<span class="pcnew">NEW</span>':''}</div><div class="pcr3">${dt}</div><div class="pcr4">${tg}</div></summary>`;
+ return base.replace(/<details class="card tr /,()=>'<details class="card tr pcd '+(pos?'pcw ':'')).replace(/<summary>[\s\S]*?<\/summary>/,()=>sum).replace(/(<div class="det">)((?:<span>[\s\S]*?<\/span>)*)/,(m0,a,b)=>a+'<div class="dl">'+b+'</div>');
 };
 V.list=()=>{if(S.ui!='pro')return prev();window.JF=window.JF||{t:'all',p:'ALL',s:'date'};const JF=window.JF;
 const per=PER.find(x=>x[0]==JF.p)||PER[0],from=per[2]?new Date(Date.parse(td()+'T00:00:00')-(per[2]-1)*864e5).toISOString().slice(0,10):'',qv=(fq||'').toLowerCase();
@@ -3907,6 +3911,39 @@ html:root[data-ui="pro"]:not(#xh1):not(#xh2):not(#xh3):not(#xh4):not(#xh5):not(#
 :root[data-ui="pro"] .jn3 .pcnew{display:inline-flex!important;align-items:center!important;height:18px!important;padding:0 8px!important;border-radius:999px!important;background:#22252e!important;color:#8b919e!important;font:700 10px/1 var(--fs,system-ui,sans-serif)!important;letter-spacing:.06em!important;margin:0!important}
 :root[data-ui="pro"] .jn3 .pcr3{display:block!important;margin:8px 0 0 0!important;color:#7b8190!important;font:500 12.5px/1.2 var(--fs,system-ui,sans-serif)!important;white-space:nowrap!important}
 :root[data-ui="pro"] .jn3 details.pcd .det{padding:0 15px 14px!important}
+</style>
+<style id="pro-journal-desktop">
+:root[data-ui="pro"] .jn3 .pcr4{display:flex!important;flex-wrap:wrap;gap:6px;margin:10px 0 0!important}
+:root[data-ui="pro"] .jn3 .pcr4:empty{display:none!important}
+:root[data-ui="pro"] .jn3 .pcpill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:#151824;border:1px solid #232837;color:#aab0bd;font:600 11.5px/1 var(--fs,system-ui,sans-serif);white-space:nowrap}
+:root[data-ui="pro"] .jn3 .pcpill.up{color:#2f7bff;border-color:#1f6fff55;background:#1f6fff14}
+:root[data-ui="pro"] .jn3 .pcpill.dn{color:#ff4d4f;border-color:#ff4d4f44;background:#ff4d4f12}
+:root[data-ui="pro"] .jn3 .pcpill.pcss{color:#7fb0ff;border-color:#1f6fff66;background:#1f6fff1f}
+:root[data-ui="pro"] .jn3 .pcpill svg{width:13px;height:13px;flex:none}
+:root[data-ui="pro"] .jn3 details.pcd .det{display:block!important}
+:root[data-ui="pro"] .jn3 details.pcd .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px}
+:root[data-ui="pro"] .jn3 details.pcd .dl:empty{display:none}
+@media(min-width:900px){:root[data-ui="pro"] .jn3 details.pcd .dl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+:root[data-ui="pro"] .jn3 details.pcd .dl>span{display:flex;flex-direction:column;gap:2px;background:var(--c2);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:500;min-width:0}
+:root[data-ui="pro"] .jn3 details.pcd .dl>span b{font-size:13px;letter-spacing:0;text-transform:none;color:var(--tx);font-weight:600;overflow-wrap:anywhere}
+@media(min-width:1100px){
+:root[data-ui="pro"] .jn3 details.pcd>summary{display:grid!important;grid-template-columns:minmax(150px,.9fr) minmax(190px,1fr) minmax(170px,.9fr) minmax(0,2.2fr) 120px;align-items:center;gap:18px;padding:16px 22px!important}
+:root[data-ui="pro"] .jn3 .pcr1{display:contents!important}
+:root[data-ui="pro"] .jn3 .pcl{grid-column:1}
+:root[data-ui="pro"] .jn3 .pcr2{grid-column:2;margin:0!important}
+:root[data-ui="pro"] .jn3 .pcr3{grid-column:3;margin:0!important;font-size:13px!important}
+:root[data-ui="pro"] .jn3 .pcr4{grid-column:4;margin:0!important}
+:root[data-ui="pro"] .jn3 .pca{grid-column:5;font-size:18px!important}
+:root[data-ui="pro"] .jn3 details.pcd[open]{border-color:#1f6fff80!important}
+:root[data-ui="pro"] .jn3 details.pcd .det{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;gap:14px 22px!important;padding:8px 22px 20px!important;border-top:1px solid #1c2030!important;margin-top:0!important}
+:root[data-ui="pro"] .jn3 details.pcd .dl{grid-column:1!important;grid-row:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+:root[data-ui="pro"] .jn3 details.pcd .dl>span{padding:10px 12px}
+:root[data-ui="pro"] .jn3 details.pcd .det>.shg{grid-column:2!important;grid-row:1;margin:0!important;align-self:start;gap:12px}
+:root[data-ui="pro"] .jn3 details.pcd .det:not(:has(.shg)) .dl{grid-column:1/-1!important;grid-template-columns:repeat(6,minmax(0,1fr))}
+:root[data-ui="pro"] .jn3 details.pcd .det>p{grid-column:1/-1!important}
+:root[data-ui="pro"] .jn3 details.pcd .det>p:last-child{justify-content:flex-end}
+:root[data-ui="pro"] .jn3 details.pcd .det .sm{flex:none!important;width:150px}
+}
 </style>
 <style id="pro-pick-style">
 html:root[data-ui="pro"] .pk .pk-l{gap:2px!important;padding:0!important;border:0!important;background:transparent!important;border-radius:0!important}
